@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamVault | Premium YouTube Downloader</title>
+    <meta name="description" content="Download YouTube videos in high quality MP4 and MP3 formats with ease.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff0050;
+            --secondary: #00f2ea;
+            --bg: #0a0a0c;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.6);
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 80, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 234, 0.15) 0%, transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        .downloader-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(255, 0, 80, 0.1);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            background: var(--gradient);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px var(--primary);
+            filter: brightness(1.1);
+        }
+
+        .btn-main:active {
+            transform: translateY(0);
+        }
+
+        .btn-main:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        #video-info {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .info-card {
+            display: flex;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .thumbnail {
+            width: 180px;
+            height: 100px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .details {
+            flex-grow: 1;
+        }
+
+        .details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .details p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .download-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-option {
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary);
+        }
+
+        .status-msg {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            min-height: 1.2rem;
+        }
+
+        .error { color: #ff4b4b; }
+        .success { color: #4bffb1; }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 2.5rem; }
+            .info-card { flex-direction: column; }
+            .thumbnail { width: 100%; height: auto; aspect-ratio: 16/9; }
+            .download-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>StreamVault</h1>
+            <p class="subtitle">High-fidelity YouTube media extraction</p>
+        </header>
+
+        <main class="downloader-card">
+            <div class="input-group">
+                <input type="text" id="url-input" placeholder="Paste YouTube link here..." autocomplete="off">
+            </div>
+            
+            <button id="get-info-btn" class="btn-main">
+                <span class="btn-text">Extract Metadata</span>
+                <div class="loader" id="info-loader"></div>
+            </button>
+
+            <div id="video-info">
+                <div class="info-card">
+                    <img src="" alt="Thumbnail" class="thumbnail" id="video-thumb">
+                    <div class="details">
+                        <h3 id="video-title">Video Title</h3>
+                        <p id="video-duration">Duration: 0:00</p>
+                    </div>
+                </div>
+
+                <div class="download-options">
+                    <button class="btn-option" id="btn-mp4" onclick="startDownload('mp4')">Download MP4 (Video)</button>
+                    <button class="btn-option" id="btn-mp3" onclick="startDownload('mp3')">Download MP3 (Audio)</button>
+                </div>
+            </div>
+
+            <div class="progress-container" id="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-stats">
+                    <span id="progress-status">Downloading...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+
+            <div id="status" class="status-msg"></div>
+        </main>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('url-input');
+        const getInfoBtn = document.getElementById('get-info-btn');
+        const infoLoader = document.getElementById('info-loader');
+        const videoInfo = document.getElementById('video-info');
+        const status = document.getElementById('status');
+        const progressContainer = document.getElementById('progress-container');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressStatus = document.getElementById('progress-status');
+
+        let currentUrl = '';
+        let pollingInterval = null;
+
+        getInfoBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            if (!url) return showStatus('Please enter a URL', 'error');
+
+            currentUrl = url;
+            setLoading(true);
+            showStatus('', '');
+            videoInfo.style.display = 'none';
+            progressContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('video-title').textContent = data.title;
+                    document.getElementById('video-thumb').src = data.thumbnail;
+                    document.getElementById('video-duration').textContent = `Duration: ${data.duration}`;
+                    videoInfo.style.display = 'block';
+                } else {
+                    showStatus(data.error || 'Failed to fetch video info', 'error');
+                }
+            } catch (err) {
+                showStatus('Connection error. Is the server running?', 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        async function startDownload(format) {
+            setDownloadButtons(false);
+            showStatus('', '');
+            progressContainer.style.display = 'block';
+            updateProgress(0, 'Starting...');
+
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: currentUrl, format })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    pollProgress(data.task_id);
+                } else {
+                    showStatus(data.error || 'Download failed', 'error');
+                    setDownloadButtons(true);
+                }
+            } catch (err) {
+                showStatus('Request failed', 'error');
+                setDownloadButtons(true);
+            }
+        }
+
+        function pollProgress(taskId) {
+            if (pollingInterval) clearInterval(pollingInterval);
+
+            pollingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/progress/${taskId}`);
+                    const data = await response.json();
+
+                    if (data.status === 'downloading') {
+                        updateProgress(parseFloat(data.progress), 'Downloading...');
+                    } else if (data.status === 'processing') {
+                        updateProgress(100, 'Processing...');
+                    } else if (data.status === 'completed') {
+                        clearInterval(pollingInterval);
+                        updateProgress(100, 'Done!');
+                        showStatus('Download complete! Fetching file...', 'success');
+                        window.location.href = `/api/fetch/${taskId}/${data.filename}`;
+                        setDownloadButtons(true);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollingInterval);
+                        showStatus(data.error || 'Download failed', 'error');
+                        setDownloadButtons(true);
+                    }
+                } catch (err) {
+                    console.error('Polling error:', err);
+                }
+            }, 1000);
+        }
+
+        function updateProgress(percent, text) {
+            progressFill.style.width = `${percent}%`;
+            progressPercent.textContent = `${Math.round(percent)}%`;
+            progressStatus.textContent = text;
+        }
+
+        function setDownloadButtons(enabled) {
+            document.getElementById('btn-mp4').disabled = !enabled;
+            document.getElementById('btn-mp3').disabled = !enabled;
+        }
+
+        function setLoading(isLoading) {
+            getInfoBtn.disabled = isLoading;
+            infoLoader.style.display = isLoading ? 'block' : 'none';
+            document.querySelector('.btn-text').textContent = isLoading ? 'Extracting...' : 'Extract Metadata';
+        }
+
+        function showStatus(msg, type) {
+            status.textContent = msg;
+            status.className = `status-msg ${type}`;
+        }
+    </script>
+</body>
+</html>
